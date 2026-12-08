@@ -1,3 +1,4 @@
+const OTPAuth = require("otpauth");
 const { logger } = require("../src/logger.js");
 
 const locator = async (page, data = {}) => {
@@ -41,6 +42,30 @@ module.exports = {
       { polling: 1000 }, // Poll every second for better logging visibility
       data,
     );
+  },
+
+  token: async (page, data = {}) => {
+    const secret = data.secret || process.env.PUPPETCHEF_TOTP_SECRET;
+    if (!secret) {
+      throw new Error(
+        "TOTP secret missing: set PUPPETCHEF_TOTP_SECRET or pass 'secret'",
+      );
+    }
+    const totp = new OTPAuth.TOTP({
+      secret: OTPAuth.Secret.fromBase32(String(secret).replace(/\s+/g, "")),
+      digits: parseInt(data.digits, 10) || 6,
+      period: parseInt(data.period, 10) || 30,
+      algorithm: data.algorithm || "SHA1",
+    });
+    // Avoid returning a code that expires before it can be submitted
+    const minValidity = parseInt(data.min_validity, 10) || 3000;
+    const remaining = totp.remaining();
+    if (remaining < minValidity) {
+      logger.debug(`Token about to expire, waiting ${remaining}ms`);
+      await new Promise((r) => setTimeout(r, remaining));
+    }
+    logger.debug("Token generated");
+    return totp.generate();
   },
 
   debug: async (page, data = {}) => console.log(data.format),
