@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.0] - 2026-12-08
+
+### Added
+- **MFA Token Command**: New `token` command in `puppetchef.builtin.common` that generates a TOTP code (via `otpauth`) from `PUPPETCHEF_TOTP_SECRET` or a `secret` parameter. Supports optional `digits`, `period`, `algorithm` and `min_validity` (waits for a fresh code when the current one is about to expire).
+- **Dependency**: Added `otpauth`.
+
 ## [4.0.9] - 2026-08-25
 
 ### Changed

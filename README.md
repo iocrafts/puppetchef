@@ -34,6 +34,7 @@ puppetchef <recipe> [options]
 
 - `PUPPETCHEF_LOGLEVEL`: Enables debugging at the specified level (info, debug, error, warn, verbose).
 - `PUPPETCHEF_LOGFILE`: Path to the log file (default: stdout) when a debug level is set.
+- `PUPPETCHEF_TOTP_SECRET`: Base32 TOTP secret used by the `token` command to generate MFA codes.
 
 ### Examples
 
@@ -88,6 +89,22 @@ tasks:
       - puppetchef.builtin.common:
           command: "click"
           selector: "#submit"
+```
+
+#### MFA (TOTP) tokens
+
+The `token` command generates a time-based one-time password from the Base32 secret in `PUPPETCHEF_TOTP_SECRET` (or a `secret` parameter). Register it and use it in a later step:
+
+```yaml
+      - puppetchef.builtin.common:
+          command: "token"
+          # optional: secret, digits (6), period (30), algorithm (SHA1),
+          # min_validity in ms (3000): waits for the next code if the current one expires sooner
+        register: otp
+      - puppetchef.builtin.common:
+          command: "fill_out"
+          selector: "#otp"
+          data: "{{{ otp }}}"
 ```
 
 ### Plugins
