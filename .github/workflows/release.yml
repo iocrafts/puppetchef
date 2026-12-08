@@ -31,7 +31,6 @@ jobs:
           version: "lab:latest"
           driver: cloud
           endpoint: "${{ vars.DOCKER_BUILDER }}"
-          install: true
 
       - name: Extract tag name
         id: get_tag
